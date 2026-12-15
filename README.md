@@ -1,77 +1,72 @@
 # Agent Canvas
 
-**A local-first control plane for multi-agent work inside VS Code.**
+**Work with a team of AI agents in VS Code, and check their work before it counts.**
 
-Agent Canvas makes delegation inspectable. Instead of treating an agent's message as proof that work happened, it records the handoff, starts a real runtime run, preserves observable evidence, and keeps the result pending until a person accepts it or asks for revision.
+![Agent Canvas: a canvas of agents and the handoffs between them, with the selected agent's work and evidence on the right](docs/images/agent-canvas-overview.png)
 
-> `v0.7.0` is an early, installable prototype. The interaction shell works today; the event-sourced Domain Core is being integrated behind it.
+In Agent Canvas you set up a few agents, such as a planner, a frontend engineer and a QA reviewer. They hand tasks to each other, and every handoff shows up on a canvas. When an agent says it is done, the result waits for you. You look at what it changed, then accept it or ask for a revision.
 
-[Download the latest VSIX](https://github.com/YifeiC727/agent-canvas/releases/latest) · [Read the product brief](docs/agent-canvas-prd.md) · [See the architecture](docs/architecture/architecture-v1.md)
+[Download the latest VSIX](https://github.com/YifeiC727/agent-canvas/releases/latest) · [Product brief](docs/agent-canvas-prd.md) · [Architecture](docs/architecture/architecture-v1.md)
 
-## Why this exists
+## The problems
 
-Multi-agent systems become difficult to trust when coordination lives only in chat transcripts. It becomes hard to answer basic questions:
+![Where today's multi-agent setups break down](docs/images/agent-canvas-problems.png)
 
-- Who requested the work, and who is actually running it?
-- What context crossed the agent boundary?
-- Which files, commands, or tools support the result?
-- Is the work complete, failed, interrupted, or waiting for review?
-- What survives when VS Code restarts?
+People already use several agents at once, in three common ways. Each one breaks down in its own place.
 
-Agent Canvas turns those questions into explicit product objects: **Agent, Session, Run, Delegation, Evidence, Review, and Decision**.
+1. **Several chat windows.** This is what most people do today. Each agent is its own chat, so you are the messenger. You copy context from one chat to the next, and you can't see who is doing what.
+   In Agent Canvas, a **handoff** carries the goal and the context to the next agent, along with a "done when" rule. You stop copying.
+2. **One chat with subagents, as in Claude Code or Codex.** The main agent tells each subagent what to do and decides when it is done. You get back one combined summary.
+   In Agent Canvas, **you decide**. Every agent keeps its own chat, and a result waits for you with its evidence, such as the files the agent edited and the commands it ran. Nothing counts as done until you accept it.
+3. **Parallel agent managers, such as Codex app threads or Antigravity.** Each agent works on its own task and reports only to you. Agents can't pass work to each other, so you route it by hand.
+   In Agent Canvas, **agents hand work to each other**, for example from a planner to an engineer to a QA reviewer. The canvas shows the whole chain.
 
-## The workflow
+## How it compares
 
-```text
-Create agents → delegate a scoped goal → run through Codex or OpenAI
-      ↓                    ↓                       ↓
- independent         explicit context        observable events
- conversations       + done-when rule        + terminal state
-      └────────────────────┬──────────────────────┘
-                           ↓
-                 review → accept or revise
-```
+![Comparison with other ways to use several agents](docs/images/agent-canvas-comparison.png)
 
-In the canvas, a collaboration edge is not decorative. Selecting it opens the target conversation, the current run, the acceptance criterion, and the evidence available for review.
+Agent Canvas is also not a workflow builder. In a workflow builder you draw a pipeline first, and then it runs on its own. In Agent Canvas you work with the agents the whole time, and you can see and open every handoff.
 
-## What you can do in v0.7.0
+## Results
 
-- Create, move, and persist independent Agent nodes.
-- Keep a separate conversation and runtime state for each Agent.
-- Delegate a goal with context and a concrete `Done when` criterion.
-- Start tracked work through the Codex runtime or the OpenAI Agents SDK adapter.
-- Inspect directional collaboration, active work, runtime failures, and evidence.
-- Stop an active run without silently relabeling an unknown outcome as success.
-- Keep completed delegations in `Result ready` until a person accepts or revises them.
-- Recover persisted project state and mark abandoned runs as interrupted after reload.
-- Store API credentials in VS Code SecretStorage rather than project files or the Webview.
-- Initialize a Project Constitution and Decision Log.
+![Results](docs/images/agent-canvas-results.png)
 
-## Product targets
-
-| Target | Why it matters |
+| Result | What it means |
 | --- | --- |
-| **0** manual context copy-pastes per cross-agent project | Coordination should move through typed handoffs, not transcript surgery. |
-| **< 10 sec** to identify who is doing what | Ownership and run state should be legible at a glance. |
-| **≥ 80%** of cross-agent information through Handoffs, Artifacts, or Decisions | Shared context should be deliberate and auditable. |
-| **100%** of final conclusions traceable to Agent, Run, and evidence | A result without provenance is not reviewable. |
+| **0** manual context copy-pastes per cross-agent project | Handoffs carry the context, so nothing is pasted between chats. |
+| **< 10 sec** to see who is doing what | One look at the canvas shows each agent and each handoff. |
+| **≥ 80%** of cross-agent information goes through handoffs, artifacts, or decisions | Information is shared on purpose, so it can be checked later. |
+| **100%** of final conclusions trace back to an agent, a run, and evidence | Every result shows where it came from. |
 
-These are product targets for the v1 workflow, not claims about a completed production deployment.
+## How you use it
 
-## Install the preview
+1. Create agents and give each one a role.
+2. Talk to any agent in its own conversation.
+3. Delegate a task from one agent to another. Write the goal and a "done when" rule.
+4. The receiving agent starts a real run through Codex or the OpenAI Agents SDK. The canvas shows it as running.
+5. When the run ends, the result and its evidence wait in the agent panel.
+6. Accept the result, or write what needs to change and request a revision.
 
-### Option A — install the packaged extension
+Other things it does:
+
+- You can stop a run. If the outcome is unknown, the run is marked **interrupted**. It is never marked as a success.
+- Project state is saved, and Agent Canvas restores it after VS Code restarts.
+- API keys stay in VS Code SecretStorage. The canvas page never sees them.
+
+## Install
+
+### Option A: install the packaged extension
 
 1. Download `agent-canvas-0.7.0.vsix` from [GitHub Releases](https://github.com/YifeiC727/agent-canvas/releases/tag/v0.7.0).
 2. In VS Code, open the Command Palette.
-3. Run `Extensions: Install from VSIX...` and select the downloaded file.
-4. Select the **Agent Canvas** icon in the Activity Bar, then choose **Open Canvas**.
+3. Run `Extensions: Install from VSIX...` and pick the file.
+4. Click the **Agent Canvas** icon in the Activity Bar, then **Open Canvas**.
 
-The default runtime is `codex`. It discovers the official Codex VS Code extension or CLI and reuses its signed-in ChatGPT account. No API key is required.
+By default Agent Canvas uses Codex. It finds the official Codex VS Code extension or CLI and uses your signed-in ChatGPT account. You do not need an API key.
 
-To use the OpenAI API adapter instead, set `agentCanvas.runtime` to `openai-api`, then run `Agent Canvas: Set OpenAI API Key`. The key is stored in VS Code SecretStorage.
+To use the OpenAI API instead, set `agentCanvas.runtime` to `openai-api`. Then run `Agent Canvas: Set OpenAI API Key`.
 
-### Option B — run from source
+### Option B: run from source
 
 ```bash
 git clone https://github.com/YifeiC727/agent-canvas.git
@@ -80,70 +75,56 @@ npm install
 npm run compile
 ```
 
-Open the folder in VS Code, press `F5`, and run `Agent Canvas: Open Canvas` in the Extension Development Host.
+Open the folder in VS Code and press `F5`. In the new window, run `Agent Canvas: Open Canvas`.
 
-## Architecture
+## How it works
 
-![Agent Canvas target architecture](https://github.com/YifeiC727/agent-canvas/raw/main/docs/architecture/agent-canvas-v1.png)
+![How Agent Canvas works](docs/images/agent-canvas-architecture.png)
 
-The architecture separates product truth from the interface:
+The canvas and the agent panel run in a VS Code webview. The extension host checks every command from the webview, starts the runs and stores the project state.
 
-- **Domain Core** owns Agents, Sessions, Runs, Delegations, approvals, and terminal-state rules.
-- **Orchestrator** validates commands and creates auditable events.
-- **Context Compiler** sends only authorized project and active-delegation context.
-- **Runtime adapters** translate Codex or OpenAI events into a shared internal contract.
-- **Event Store + projections** make replay, recovery, idempotency, and audit history testable.
-- **VS Code Extension Host** owns secrets, workspace access, and the Webview boundary.
+Each handoff starts a tracked run. The run gets only the context that the handoff shares. A runtime adapter turns Codex or OpenAI events into one shared format. Files the agent changed and commands it ran are saved as evidence.
 
-The current UI still contains the legacy 0.7 state machine. The new Domain Core is built beside it and replaces vertical slices only after their contracts pass headless tests.
+Project state is saved in `.agent-canvas/project.json`. That folder is in `.gitignore`, because it can contain project context.
 
-## Trust and permission model
+I am also building an event-sourced Domain Core next to the current UI. It will own agents, runs and delegations, and it makes replay and recovery testable. The UI moves to it one part at a time, after each part passes headless tests. The [target architecture](docs/architecture/agent-canvas-v1.png) shows the full design.
 
-- Agent text cannot create a delegation or claim that a tool ran.
-- Direct messages remain private until explicitly referenced by a handoff.
-- A target Agent receives bounded references, not the source Agent's full transcript.
-- Webview code never receives API credentials.
-- Unknown runtime outcomes become `interrupted`, not fabricated success or failure.
-- Results and acceptance are distinct state transitions.
-- Chain-of-thought is not exposed; the product shows observable state and evidence instead.
+## Trust rules
 
-## Development and validation
+- An agent's text cannot create a handoff or claim that a tool ran. Only real runtime events count.
+- Direct messages stay private unless a handoff references them.
+- The receiving agent gets a short, bounded summary, not the sender's full chat.
+- Getting a result and accepting it are two separate steps.
+- The panel shows what the agent did and the evidence for it. It does not show the model's private reasoning.
+
+## Development
 
 ```bash
-npm run check          # extension + Domain Core type checks
-npm test               # Domain/application tests + Codex runtime smoke test
-npm run package        # build the installable VSIX
+npm run check          # type checks for the extension and the Domain Core
+npm test               # 37 domain tests + a Codex runtime smoke test
+npm run package        # build the VSIX
 ```
 
-The test suite exercises context isolation, permission denial, delegation review, scheduler limits, cancellation races, deterministic replay, durable restart recovery, corrupt-record handling, and runtime interruption semantics.
-
-## Project state
-
-The preview stores workspace state at:
-
-```text
-.agent-canvas/project.json
-```
-
-That directory is ignored by default. It may contain project context and should not be committed accidentally.
+The tests cover context isolation, permission denial, review of delegated work, scheduler limits, cancellation races, replay, recovery after a restart, corrupt records and interrupted runs.
 
 ## Roadmap
 
-- Wire the event-sourced Domain Core into the VS Code Webview.
-- Move the default Codex adapter from batch execution to app-server sessions.
-- Add explicit tool-permission and approval surfaces.
-- Persist the v1 Event Store in SQLite with migrations and checkpoints.
-- Add VS Code integration tests for restart, focus, rendering, and approval recovery.
-- Package a polished demo workspace and 30–60 second product walkthrough.
-- Publish to the VS Code Marketplace after the preview install path stabilizes.
+- Connect the Domain Core to the canvas.
+- Run Codex through app-server sessions instead of batch runs.
+- Ask the user before an agent uses a tool that needs permission.
+- Store events in SQLite.
+- Add VS Code integration tests for restart and approval recovery.
+- Publish to the VS Code Marketplace.
 
-See [the development roadmap](docs/development-roadmap.md), [implementation and test plan](docs/implementation-and-test-plan.md), and [architecture decisions](docs/adr/README.md) for the working design record.
+More detail: [development roadmap](docs/development-roadmap.md), [implementation and test plan](docs/implementation-and-test-plan.md), [architecture decisions](docs/adr/README.md).
+
+## About the screenshots
+
+The screenshots show a made-up "checkout redesign" project. They are not from a real codebase.
 
 ## Release history
 
-### v0.7.0 — installable interaction prototype
-
-Persistent Agent conversations, real tracked delegation runs, evidence-aware review, revision and acceptance, Codex/OpenAI runtime options, SecretStorage credentials, and the first event-sourced Domain Core contracts.
+**v0.7.0** is the first version you can install. It has persistent agent conversations and real tracked runs. You can review results with their evidence, then accept them or ask for a revision. It supports Codex and the OpenAI API, and stores keys in SecretStorage.
 
 ## License
 

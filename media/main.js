@@ -234,10 +234,17 @@
       node.dataset.nodeKey = `agent:${agent.id}`;
       node.style.left = `${agent.position.x}px`;
       node.style.top = `${agent.position.y}px`;
+      const nodeStatusLabels = {
+        idle: 'Idle', working: 'Working', queued: 'Queued', waiting_input: 'Needs your input',
+        stopping: 'Stopping', review: 'Result to review', waiting: 'Waiting', error: 'Run failed'
+      };
       node.innerHTML = `
-        <span class="node-heading"><span class="status-dot ${escapeHtml(visibleStatus)}"></span>${escapeHtml(agent.name)}</span>
+        <span class="node-heading">
+          <span class="node-avatar ${escapeHtml(visibleStatus)}">${escapeHtml((agent.name || '?').trim().charAt(0).toUpperCase())}</span>
+          <span class="node-title"><span class="node-name">${escapeHtml(agent.name)}</span><span class="node-state"><span class="status-dot ${escapeHtml(visibleStatus)}"></span>${escapeHtml(nodeStatusLabels[visibleStatus] || visibleStatus || 'Idle')}</span></span>
+        </span>
         <span class="node-role">${escapeHtml(agent.role)}</span>
-        <span class="node-action">${agent.id === selectedAgentId ? 'Conversation open ✓' : 'Open conversation →'}</span>
+        <span class="node-action">${agent.id === selectedAgentId ? 'Conversation open' : 'Open conversation →'}</span>
         ${project.handoffs.some(h => h.targetAgentId === agent.id && h.status === 'running') ? '<span class="collab-badge">Executing delegated work</span>' : ''}
         ${project.handoffs.some(h => h.sourceAgentId === agent.id && h.status === 'running') ? '<span class="collab-badge waiting">Waiting for delegated result</span>' : ''}`;
       node.addEventListener('click', () => selectAgent(agent.id));
@@ -273,7 +280,8 @@
     agentRole.textContent = selected.role;
     const coreAgent = coreProject.agents.find(agent => agent.id === selected.id);
     const visibleStatus = coreAgent?.status || selected.status;
-    agentStatus.className = `status-dot ${visibleStatus}`;
+    agentStatus.className = `node-avatar ${visibleStatus}`;
+    agentStatus.textContent = (selected.name || '?').trim().charAt(0).toUpperCase();
     const isWorking = ['queued', 'working', 'waiting_input', 'stopping'].includes(visibleStatus);
     const coreRun = coreAgent?.activeRunId ? coreProject.runs.find(run => run.id === coreAgent.activeRunId) : undefined;
     const liveRun = coreRun || [...(project.runs || [])].reverse().find(run => run.agentId === selected.id && (run.status === 'running' || run.status === 'cancelling'));
@@ -284,9 +292,10 @@
     const statusLabels = {
       queued: 'Queued · waiting for capacity', working: 'Working · Codex runtime',
       waiting_input: 'Waiting for your input', stopping: 'Stopping runtime…',
-      review: 'Delegated result ready for review', error: 'Run failed or interrupted'
+      review: 'Result ready for review', error: 'Run failed or interrupted'
     };
     runStatus.textContent = statusLabels[visibleStatus] || '';
+    runStatus.className = `run-status ${visibleStatus}`;
     activityLabel.textContent = isCancelling ? 'Stopping…' : visibleStatus === 'waiting_input' ? 'Input required' : isWorking ? 'Thinking…' : '';
     const activeCollaborations = project.handoffs.filter(h => h.status === 'running' && (h.sourceAgentId === selected.id || h.targetAgentId === selected.id));
     collaborationPresence.hidden = activeCollaborations.length === 0;
@@ -369,7 +378,7 @@
       const option = document.createElement('option');
       option.value = item.id;
       option.selected = item.id === handoff.id;
-      option.textContent = `${sourceAgent?.name || 'Unknown'} → ${targetAgent?.name || 'Unknown'} · ${item.status === 'review' ? 'result ready' : item.status || 'completed'}`;
+      option.textContent = `${item.summary || item.requestedAction || `${sourceAgent?.name || 'Unknown'} → ${targetAgent?.name || 'Unknown'}`} · ${item.status === 'review' ? 'result ready' : item.status || 'completed'}`;
       currentWorkSelector.appendChild(option);
     });
     currentWorkSelector.hidden = handoffs.length < 2;
@@ -380,16 +389,31 @@
     const statusLabels = { running: 'Running', review: 'Result ready', accepted: 'Accepted', completed: 'Completed', failed: 'Failed', cancelled: 'Cancelled' };
     currentWorkStatus.textContent = run?.status === 'cancelling' ? 'Stopping' : statusLabels[handoff.status] || 'Completed';
     currentWorkStatus.className = `work-status ${run?.status === 'cancelling' ? 'cancelling' : handoff.status || 'completed'}`;
-    currentWorkRoute.textContent = `${source?.name || 'Unknown agent'} delegated → ${target?.name || 'Unknown agent'}`;
-    currentWorkGoal.textContent = `Goal: ${handoff.requestedAction || 'Review and continue'}`;
-    currentWorkGoal.textContent += ` · Done when: ${handoff.acceptanceCriteria || 'No explicit criteria'}`;
-    currentWorkResult.textContent = run?.status === 'cancelling'
+    currentWorkRoute.textContent = `${source?.name || 'Unknown agent'} → ${target?.name || 'Unknown agent'}`;
+    const field = (labelText, valueText) => {
+      const row = document.createElement('div');
+      row.className = 'work-field';
+      const label = document.createElement('span');
+      label.className = 'field-label';
+      label.textContent = labelText;
+      const value = document.createElement('span');
+      value.className = 'field-value';
+      value.textContent = valueText;
+      row.append(label, value);
+      return row;
+    };
+    currentWorkGoal.replaceChildren(
+      field('Goal', handoff.requestedAction || 'Review and continue'),
+      field('Done when', handoff.acceptanceCriteria || 'No explicit criteria')
+    );
+    const isLive = run?.status === 'cancelling' || run?.status === 'running';
+    const resultText = run?.status === 'cancelling'
       ? 'Stop requested · waiting up to 3 seconds before forcing the runtime to exit.'
       : run?.status === 'running'
       ? `Started ${new Date(run.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${run.runtime || 'runtime'} active${run.sessionId ? ` · session ${run.sessionId.slice(0, 8)}` : ''}`
-      : run?.resultSummary
-        ? `Result: ${run.resultSummary}`
-        : 'Result: No structured result was recorded.';
+      : run?.resultSummary || 'No structured result was recorded.';
+    currentWorkResult.replaceChildren(field(isLive ? 'Run' : 'Result', resultText));
+    currentWorkResult.classList.toggle('live', isLive);
     currentWorkEvidence.replaceChildren();
     const evidence = run?.evidence || [];
     const evidenceLabel = document.createElement('strong');
@@ -402,7 +426,15 @@
     } else {
       evidence.slice(-3).forEach(item => {
         const row = document.createElement('span');
-        row.textContent = `${item.label}: ${item.detail}${item.status ? ` · ${item.status}` : ''}`;
+        row.className = 'evidence-row';
+        const kind = document.createElement('span');
+        kind.className = 'evidence-kind';
+        kind.textContent = item.label;
+        const detail = document.createElement('span');
+        detail.className = 'evidence-detail';
+        detail.textContent = `${item.detail}${item.status ? ` · ${item.status}` : ''}`;
+        detail.title = detail.textContent;
+        row.append(kind, detail);
         currentWorkEvidence.appendChild(row);
       });
     }
@@ -451,18 +483,48 @@
 
   function renderConnections() {
     const svgNamespace = 'http://www.w3.org/2000/svg';
+    const defs = document.createElementNS(svgNamespace, 'defs');
+    ['running', 'review', 'accepted', 'failed', 'completed', 'cancelled'].forEach(status => {
+      const marker = document.createElementNS(svgNamespace, 'marker');
+      marker.setAttribute('id', `arrow-${status}`);
+      marker.setAttribute('viewBox', '0 0 10 10');
+      marker.setAttribute('refX', '8'); marker.setAttribute('refY', '5');
+      marker.setAttribute('markerWidth', '7'); marker.setAttribute('markerHeight', '7');
+      marker.setAttribute('orient', 'auto-start-reverse');
+      const tip = document.createElementNS(svgNamespace, 'path');
+      tip.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+      tip.setAttribute('class', `connection-arrow ${status}`);
+      marker.appendChild(tip);
+      defs.appendChild(marker);
+    });
+    connections.appendChild(defs);
+    const boxFor = agent => {
+      const element = canvas.querySelector(`[data-node-key="agent:${agent.id}"]`);
+      const width = element?.offsetWidth || 220;
+      const height = element?.offsetHeight || 120;
+      return { cx: agent.position.x + width / 2, cy: agent.position.y + height / 2, hw: width / 2 + 6, hh: height / 2 + 6 };
+    };
+    const edgePoint = (box, dx, dy) => {
+      const t = Math.min(dx ? box.hw / Math.abs(dx) : Infinity, dy ? box.hh / Math.abs(dy) : Infinity);
+      return { x: box.cx + dx * t, y: box.cy + dy * t };
+    };
     project.handoffs.forEach(handoff => {
       const source = project.agents.find(agent => agent.id === handoff.sourceAgentId);
       const target = project.agents.find(agent => agent.id === handoff.targetAgentId);
       if (!source || !target) return;
-      const x1 = source.position.x + 95;
-      const y1 = source.position.y + 56;
-      const x2 = target.position.x + 95;
-      const y2 = target.position.y + 56;
+      const from = boxFor(source);
+      const to = boxFor(target);
+      const dx = to.cx - from.cx;
+      const dy = to.cy - from.cy;
+      const start = edgePoint(from, dx, dy);
+      const end = edgePoint(to, -dx, -dy);
+      const x1 = start.x, y1 = start.y, x2 = end.x, y2 = end.y;
+      const status = handoff.status || 'completed';
       const line = document.createElementNS(svgNamespace, 'line');
       line.setAttribute('x1', x1); line.setAttribute('y1', y1);
       line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-      line.setAttribute('class', `connection-line ${handoff.status || 'completed'}`);
+      line.setAttribute('marker-end', `url(#arrow-${status})`);
+      line.setAttribute('class', `connection-line ${status}`);
       line.setAttribute('tabindex', '0');
       line.setAttribute('role', 'button');
       line.setAttribute('aria-label', `Open delegation from ${source.name} to ${target.name}`);
@@ -475,11 +537,23 @@
         if (event.key === 'Enter' || event.key === ' ') openDelegation();
       });
       connections.appendChild(line);
-      const label = document.createElementNS(svgNamespace, 'text');
-      label.setAttribute('x', String((x1 + x2) / 2));
-      label.setAttribute('y', String((y1 + y2) / 2 - 8));
-      label.setAttribute('class', 'connection-label');
-      label.textContent = handoff.status === 'review' ? 'result ready' : handoff.status || 'completed';
+      const labelText = handoff.status === 'review' ? 'Result ready' : status.charAt(0).toUpperCase() + status.slice(1);
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+      const pillWidth = labelText.length * 6.6 + 20;
+      const label = document.createElementNS(svgNamespace, 'g');
+      label.setAttribute('class', `connection-label ${status}`);
+      const pill = document.createElementNS(svgNamespace, 'rect');
+      pill.setAttribute('x', String(midX - pillWidth / 2));
+      pill.setAttribute('y', String(midY - 11));
+      pill.setAttribute('width', String(pillWidth));
+      pill.setAttribute('height', '22');
+      pill.setAttribute('rx', '11');
+      const text = document.createElementNS(svgNamespace, 'text');
+      text.setAttribute('x', String(midX));
+      text.setAttribute('y', String(midY + 4));
+      text.textContent = labelText;
+      label.append(pill, text);
       label.addEventListener('click', openDelegation);
       connections.appendChild(label);
     });

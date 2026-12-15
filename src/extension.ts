@@ -727,8 +727,8 @@ function webviewHtml(webview: vscode.Webview, extensionUri: vscode.Uri): string 
         <div id="chat-content" class="chat-content" hidden>
           <div class="chat-header">
             <button id="close-chat" class="secondary-button close-chat" type="button" aria-label="Back to canvas">← Canvas</button>
-            <span id="agent-status" class="status-dot"></span>
-            <div>
+            <span id="agent-status" class="node-avatar" aria-hidden="true"></span>
+            <div class="chat-title">
               <h2 id="agent-name"></h2>
               <p id="agent-role"></p>
               <p id="run-status" class="run-status" aria-live="polite"></p>
@@ -740,12 +740,12 @@ function webviewHtml(webview: vscode.Webview, extensionUri: vscode.Uri): string 
             <div class="current-work-heading"><strong>Current work</strong><span id="current-work-status"></span></div>
             <select id="current-work-selector" class="current-work-selector" aria-label="Choose delegation"></select>
             <div id="current-work-route" class="current-work-route"></div>
-            <p id="current-work-goal"></p>
-            <p id="current-work-result" class="current-work-result"></p>
+            <div id="current-work-goal" class="work-fields"></div>
+            <div id="current-work-result" class="current-work-result"></div>
             <div id="current-work-evidence" class="current-work-evidence"></div>
             <details id="run-history" class="run-history"><summary>Run history <span id="run-history-count"></span></summary><div id="run-history-list"></div></details>
             <div id="review-actions" class="review-actions" hidden>
-              <textarea id="revision-feedback" rows="2" placeholder="What needs to change?"></textarea>
+              <textarea id="revision-feedback" rows="1" placeholder="What needs to change?"></textarea>
               <div><button id="request-revision" class="secondary-button" type="button">Request revision</button><button id="accept-handoff" class="primary-button" type="button">Accept result</button></div>
             </div>
           </section>
