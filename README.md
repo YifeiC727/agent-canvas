@@ -77,9 +77,90 @@ npm run compile
 
 Open the folder in VS Code and press `F5`. In the new window, run `Agent Canvas: Open Canvas`.
 
-## How it works
+## Architecture
 
-![How Agent Canvas works](docs/images/agent-canvas-architecture.png)
+```mermaid
+flowchart LR
+  subgraph VSCode[VS Code Extension]
+    UI[Canvas / Conversation / Activity]
+    BRIDGE[UI Protocol Bridge]
+  end
+
+  subgraph Core[Agent Canvas Core]
+    API[Command + Query API]
+    ORCH[Orchestrator]
+    SCHED[Scheduler]
+    CTX[Context Compiler]
+    POLICY[Permission Broker]
+    TOOLS[Tool Gateway]
+    PROJ[Projection Engine]
+  end
+
+  subgraph Persistence[Project Storage]
+    EVENTS[(SQLite Event Store)]
+    READ[(Read Models)]
+    MANIFEST[project.yaml]
+    ARTIFACTS[Artifacts / Decisions]
+  end
+
+  subgraph Runtimes[Runtime Adapters]
+    CODEX[Codex app-server]
+    SDK[OpenAI Agents SDK]
+    ACP[ACP Adapter - future]
+    A2A[A2A Gateway - future]
+  end
+
+  subgraph Capability[Capability Providers]
+    PROJECT[Project MCP Server]
+    MCP[External MCP Servers]
+    WORKSPACE[Workspace / Git]
+    CONNECTORS[External Services]
+  end
+
+  UI <-->|versioned commands + events| BRIDGE
+  BRIDGE <--> API
+  API --> ORCH
+  ORCH <--> SCHED
+  ORCH --> CTX
+  ORCH --> POLICY
+  ORCH --> TOOLS
+  ORCH --> EVENTS
+  EVENTS --> PROJ
+  PROJ --> READ
+  API --> READ
+  SCHED <--> Runtimes
+  Runtimes <--> TOOLS
+  TOOLS <--> PROJECT
+  TOOLS <--> MCP
+  PROJECT <--> MANIFEST
+  PROJECT <--> ARTIFACTS
+  PROJECT <--> WORKSPACE
+  MCP <--> CONNECTORS
+
+  classDef ui fill:#e3ecff,stroke:#2f5bd3,color:#14204a
+  classDef core fill:#ede7fb,stroke:#7048c8,color:#2a1a52
+  classDef key fill:#7048c8,stroke:#4b2a99,color:#ffffff,font-weight:bold
+  classDef runtime fill:#dff3ee,stroke:#1f8a6d,color:#0f3d31
+  classDef future fill:#f4f4f4,stroke:#9a9a9a,color:#666666,stroke-dasharray:4 3
+  classDef cap fill:#fff1e0,stroke:#d9822b,color:#5a3410
+  classDef store fill:#e9f5e1,stroke:#4f9a2f,color:#1f3d12
+
+  class UI,BRIDGE ui
+  class API,SCHED,TOOLS,PROJ core
+  class ORCH,CTX,POLICY key
+  class CODEX,SDK runtime
+  class ACP,A2A future
+  class PROJECT,MCP,WORKSPACE,CONNECTORS cap
+  class EVENTS,READ,MANIFEST,ARTIFACTS store
+
+  style VSCode fill:#f5f8ff,stroke:#2f5bd3,color:#2f5bd3
+  style Core fill:#f8f5ff,stroke:#7048c8,color:#7048c8
+  style Persistence fill:#f5fbf1,stroke:#4f9a2f,color:#4f9a2f
+  style Runtimes fill:#f2fbf8,stroke:#1f8a6d,color:#1f8a6d
+  style Capability fill:#fffaf3,stroke:#d9822b,color:#d9822b
+```
+
+The purple boxes are the core of the product. The **orchestrator** owns every delegation. The **context compiler** decides what each agent may see. The **permission broker** checks every tool call. Dashed boxes are planned.
 
 The canvas and the agent panel run in a VS Code webview. The extension host checks every command from the webview, starts the runs and stores the project state.
 
@@ -87,7 +168,7 @@ Each handoff starts a tracked run. The run gets only the context that the handof
 
 Project state is saved in `.agent-canvas/project.json`. That folder is in `.gitignore`, because it can contain project context.
 
-I am also building an event-sourced Domain Core next to the current UI. It will own agents, runs and delegations, and it makes replay and recovery testable. The UI moves to it one part at a time, after each part passes headless tests. The [target architecture](docs/architecture/agent-canvas-v1.png) shows the full design.
+This is the v1 architecture. I am building the event-sourced core next to the current UI, and the UI moves to it one part at a time after each part passes headless tests. See [architecture-v1.md](docs/architecture/architecture-v1.md) for details.
 
 ## Trust rules
 

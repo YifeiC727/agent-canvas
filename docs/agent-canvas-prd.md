@@ -2,72 +2,72 @@
 
 > Architecture note (2026-11-30): the architecture baseline and accepted decisions now live in [architecture/architecture-v1.md](architecture/architecture-v1.md) and [adr/README.md](adr/README.md). Where this earlier PRD conflicts with those documents, the architecture baseline and ADRs take precedence.
 
-> 状态：Architecture-reconciled draft v0.2  
-> 更新：2026-12-01  
-> 产品形态：Local-first VS Code Extension + Local Orchestrator  
-> 暂定名称：Agent Canvas
+> Status: Architecture-reconciled draft v0.2  
+> Updated: 2026-12-01  
+> Product form: Local-first VS Code Extension + Local Orchestrator  
+> Working name: Agent Canvas
 
-## 1. 产品摘要
+## 1. Product Summary
 
-Agent Canvas 是一个面向长期 Project 的人类—多 Agent 协作工作台。用户在 VS Code 中通过空间画布创建、组织并直接与多个 Agent 对话；Agent 围绕同一个项目共享经过权限控制的任务、Artifact、Decision 和项目记忆，而不是盲目共享全部聊天记录。
+Agent Canvas is a workspace where a person and multiple Agents collaborate on long-running Projects. In VS Code, users create, organize and talk directly to multiple Agents on a spatial canvas. The Agents work on the same project. They share tasks, Artifacts, Decisions and project memory under permission control. They do not blindly share every chat log.
 
-第一阶段不试图取代 Codex、Claude Code 或 Copilot，而是成为它们之上的统一项目层和交互层。
+Phase one does not try to replace Codex, Claude Code or Copilot. It aims to be a shared project and interaction layer on top of them.
 
-## 2. 问题
+## 2. Problem
 
-现有 AI 工作方式有四个主要断点：
+Today's AI workflows break down in four main places:
 
-1. 对话被隔离在不同窗口或 session 中，信息交接依赖手工总结。
-2. 子 Agent 的调用对用户不透明，用户通常不能直接进入子 Agent 的对话。
-3. 并行任务缺少统一的空间视图、状态、依赖关系和人工介入点。
-4. 项目知识散落在聊天记录里，难以追踪、复用、审计和版本化。
+1. Conversations are isolated in separate windows or sessions. Passing information between them depends on manual summaries.
+2. Sub-Agent calls are opaque. Users usually cannot step into a sub-Agent's conversation.
+3. Parallel tasks lack a single spatial view of status, dependencies and points for human intervention.
+4. Project knowledge is scattered across chat logs. It is hard to trace, reuse, audit and version.
 
-## 3. 产品目标
+## 3. Product Goals
 
-### 3.1 MVP 目标
+### 3.1 MVP Goals
 
-用户可以在一个 VS Code workspace 中：
+In one VS Code workspace, users can:
 
-- 创建多个具名 Agent；
-- 在画布上查看和操作 Agent、真实 Delegation 以及按需展开的 Artifact lineage；
-- 分别与每个 Agent 直接对话；
-- 将有目标、验收条件和显式上下文的工作委派给一个 Agent；
-- 让多个 Agent 并行工作；
-- 将一个 Agent 的输出显式 handoff 给另一个 Agent；
-- 通过共享 Project Memory 获取稳定的项目事实与决定；
-- 查看运行状态、产出和错误；
-- 在写文件或执行高风险工具前进行人工批准。
+- create multiple named Agents;
+- view and operate on Agents, real Delegations and, on demand, Artifact lineage on the canvas;
+- talk directly to each Agent;
+- delegate work to an Agent with a goal, acceptance criteria and explicit context;
+- have multiple Agents work in parallel;
+- explicitly hand off one Agent's output to another Agent;
+- get stable project facts and decisions from shared Project Memory;
+- see run status, outputs and errors;
+- approve file writes or high-risk tool calls before they happen.
 
-### 3.2 非目标
+### 3.2 Non-goals
 
-MVP 不包含：
+The MVP does not include:
 
-- 完全自治的“AI 公司”；
-- 任意复杂的 BPMN/no-code 自动化；
-- 多用户实时协作；
-- 云端 Agent 托管；
-- 自建代码编辑器；
-- 默认同步所有 Agent 的完整聊天历史；
-- 同时支持所有模型厂商和所有 CLI。
+- a fully autonomous "AI company";
+- arbitrarily complex BPMN/no-code automation;
+- real-time multi-user collaboration;
+- cloud-hosted Agents;
+- a custom code editor;
+- syncing every Agent's full chat history by default;
+- support for every model vendor and every CLI at once.
 
-## 4. 目标用户与首个场景
+## 4. Target Users and First Scenario
 
-### 4.1 目标用户
+### 4.1 Target Users
 
-- 同时处理研究、文档和代码任务的个人知识工作者；
-- 需要并行委派但希望保留控制权的开发者；
-- 使用 VS Code 管理非代码 Project 的学生、求职者和研究人员。
+- individual knowledge workers who handle research, documents and code;
+- developers who want to delegate in parallel but keep control;
+- students, job seekers and researchers who use VS Code to manage non-code Projects.
 
-### 4.2 首个验证场景：实习岗位分析与 CV 管理
+### 4.2 First Validation Scenario: Internship Analysis and CV Management
 
-默认团队：
+Default team:
 
-- Job Scout：抽取和整理岗位信息；
-- Fit Analyst：结合个人背景分析匹配度；
-- CV Tailor：针对岗位生成 CV 修改建议；
-- Reviewer：检查夸大、证据缺失和表达问题。
+- Job Scout: extracts and organizes job postings;
+- Fit Analyst: analyzes fit against the user's background;
+- CV Tailor: suggests CV changes for each job;
+- Reviewer: checks for exaggeration, missing evidence and wording problems.
 
-参考输入资源（由用户导入或附加，不自动生成空 Artifact 节点）：
+Reference input resources (imported or attached by the user; no empty Artifact nodes are created automatically):
 
 - `profile.md`
 - `master-cv.md`
@@ -75,77 +75,77 @@ MVP 不包含：
 - `evidence-bank.md`
 - `application-status.csv`
 
-该场景同时覆盖网页研究、结构化数据、文档编辑、审查、人工批准和多 Agent handoff，比纯代码 demo 更能检验产品是否通用。
+This scenario covers web research, structured data, document editing, review, human approval and multi-Agent handoff. It tests whether the product is general-purpose better than a code-only demo.
 
-## 5. 核心概念
+## 5. Core Concepts
 
-| 概念 | 定义 |
+| Concept | Definition |
 |---|---|
-| Project | 对应一个 VS Code workspace，是权限、记忆和 Artifact 的边界 |
-| Agent | 有名称、角色、指令、Runtime、工具权限和私有 session 的执行者 |
-| Work Item | 延后：仅在需要未分配 backlog、拆分、依赖或调度时引入，不与 Delegation 重复 |
-| Artifact | 导入、产出或从 Run 结果提升的、具有版本与来源的文件、网页快照、结构化结果、diff 或报告 |
-| Delegation | 从用户或来源 Agent 到目标 Agent 的持久协作契约，包含目标、验收条件和显式上下文 |
-| Decision | 经用户或授权 Agent 确认的长期项目结论 |
-| Project Memory | 由项目事实、Decision 和 Artifact 索引组成的共享记忆 |
-| Checkpoint | Agent 暂停并等待人工输入或批准的状态 |
-| Run | Agent 在一个 Session 中的一次可追踪执行尝试 |
+| Project | Maps to one VS Code workspace. It is the boundary for permissions, memory and Artifacts |
+| Agent | An executor with a name, role, instructions, Runtime, tool permissions and a private session |
+| Work Item | Deferred: added only when unassigned backlog, splitting, dependencies or scheduling are needed. It must not duplicate Delegation |
+| Artifact | A versioned file, web snapshot, structured result, diff or report with a known source. It is imported, produced, or promoted from a Run result |
+| Delegation | A persistent collaboration contract from the user or a source Agent to a target Agent. It contains a goal, acceptance criteria and explicit context |
+| Decision | A long-term project conclusion confirmed by the user or an authorized Agent |
+| Project Memory | Shared memory made of project facts, Decisions and the Artifact index |
+| Checkpoint | A state where an Agent pauses and waits for human input or approval |
+| Run | One traceable execution attempt by an Agent within a Session |
 
-## 6. 用户体验
+## 6. User Experience
 
-### 6.1 VS Code 入口
+### 6.1 VS Code Entry Points
 
-- Activity Bar：Agent Canvas 图标；
-- Side Bar：Project、Agent、Delegation、Run 列表；
-- Editor Tab：可缩放、拖拽的主画布；
-- Panel：运行日志、审批队列、diff 和 terminal 输出；
-- Command Palette：创建 Agent、发起委派、打开画布、暂停全部运行。
+- Activity Bar: Agent Canvas icon;
+- Side Bar: lists of Projects, Agents, Delegations and Runs;
+- Editor Tab: the main canvas, with zoom and drag;
+- Panel: run logs, approval queue, diffs and terminal output;
+- Command Palette: create Agent, start a delegation, open canvas, pause all runs.
 
-### 6.2 画布节点
+### 6.2 Canvas Nodes
 
-- Agent Node：头像、角色、状态、当前 Run/Delegation、未读消息；
-- Delegation Edge/Inspector：请求者、执行者、目标、验收条件、共享引用、状态与结果；
-- Artifact Node/Inspector：仅在真实资源存在且当前视图需要时显示文件/URL/结果类型、版本、来源与消费者；
-- Decision Node：结论、状态、依据、确认者；
-- Checkpoint Node：待批准动作和风险说明。
+- Agent Node: avatar, role, status, current Run/Delegation, unread messages;
+- Delegation Edge/Inspector: requester, executor, goal, acceptance criteria, shared references, status and result;
+- Artifact Node/Inspector: shown only when a real resource exists and the current view needs it. Shows file/URL/result type, version, source and consumers;
+- Decision Node: conclusion, status, rationale, confirmed by;
+- Checkpoint Node: action awaiting approval and its risk description.
 
-### 6.3 语义关系图
+### 6.3 Semantic Relationship Graph
 
-- policy topology：可执行的允许委派、默认评审/升级路径和上下文类别政策；
-- active collaboration：由真实 Delegation/Run 事件产生的当前协作；
-- information lineage：Run 使用、产出、传递 Artifact 和结果的来源关系。
+- policy topology: executable policies for allowed delegations, default review/escalation paths and context categories;
+- active collaboration: current collaboration produced by real Delegation/Run events;
+- information lineage: source relationships for the Artifacts and results that Runs use, produce and pass on.
 
-连线必须对应领域事件或可被 Orchestrator 执行的持久化政策，不能只是视觉装饰。拖动后的空间相邻只影响布局，不改变权限、上下文或 Agent 通信。
+Every edge must map to a domain event or a persisted policy that the Orchestrator can enforce. Edges cannot be visual decoration only. Moving nodes next to each other only affects layout. It does not change permissions, context or Agent communication.
 
-### 6.4 核心流程
+### 6.4 Core Flow
 
 ```mermaid
 flowchart LR
-    U[用户] -->|创建/直接对话| A[Agent]
-    U -->|创建协作契约| G[Delegation]
-    G -->|执行者| A
-    A -->|读取授权上下文| M[Project Memory]
-    A -->|执行尝试| R[Run]
-    R -->|产出| F[Artifact / Diff]
-    R -->|高风险动作| C[Checkpoint]
-    C -->|批准/拒绝/修改| U
-    F -->|handoff packet| B[另一个 Agent]
-    U -->|确认| D[Decision Log]
+    U[User] -->|create / talk directly| A[Agent]
+    U -->|create collaboration contract| G[Delegation]
+    G -->|executor| A
+    A -->|read authorized context| M[Project Memory]
+    A -->|execution attempt| R[Run]
+    R -->|produces| F[Artifact / Diff]
+    R -->|high-risk action| C[Checkpoint]
+    C -->|approve / reject / modify| U
+    F -->|handoff packet| B[Another Agent]
+    U -->|confirm| D[Decision Log]
     D --> M
 ```
 
-## 7. 记忆与上下文设计
+## 7. Memory and Context Design
 
-### 7.1 四层记忆
+### 7.1 Four Memory Layers
 
-1. Project Constitution：目标、约束、术语和偏好；
-2. Artifact Memory：项目文件与外部资料；
-3. Decision Log：经过确认的长期决定；
-4. Agent Session：每个 Agent 的私有对话历史。
+1. Project Constitution: goals, constraints, terminology and preferences;
+2. Artifact Memory: project files and external material;
+3. Decision Log: confirmed long-term decisions;
+4. Agent Session: each Agent's private conversation history.
 
 ### 7.2 Context Compiler
 
-每次执行前由 Context Compiler 生成最小上下文包：
+Before each execution, the Context Compiler builds a minimal context package:
 
 ```text
 Run/delegation brief
@@ -156,7 +156,7 @@ Run/delegation brief
 + bounded recent agent history
 ```
 
-默认不加入其他 Agent 的完整 transcript。跨 Agent 信息通过 Artifact、Decision 或 Handoff Packet 传递。
+By default it does not include other Agents' full transcripts. Information moves between Agents through Artifacts, Decisions or Handoff Packets.
 
 ### 7.3 Handoff Packet
 
@@ -173,66 +173,66 @@ interface HandoffPacket {
 }
 ```
 
-## 8. 版本规划
+## 8. Release Plan
 
-### V0 — Interaction Spike（约 3–5 天）
+### V0 — Interaction Spike (about 3–5 days)
 
-目标：证明 VS Code Webview 中的多 Agent 直接对话和画布交互成立。
+Goal: prove that direct multi-Agent chat and canvas interaction work inside a VS Code Webview.
 
-- VS Code extension skeleton；
-- Webview 画布；
-- 创建/移动/删除 Agent Node；
-- 每个 Agent 独立 chat panel；
-- 一个 Runtime Adapter；
-- 本地 JSON/SQLite 持久化；
-- mock run 状态。
+- VS Code extension skeleton;
+- Webview canvas;
+- create/move/delete Agent Nodes;
+- a separate chat panel for each Agent;
+- one Runtime Adapter;
+- local JSON/SQLite persistence;
+- mock run status.
 
-退出条件：重启 VS Code 后画布和聊天仍可恢复；可同时打开两个 Agent 对话。
+Exit criteria: the canvas and chats are restored after restarting VS Code. Two Agent chats can be open at once.
 
 ### V0.1 — Usable Local MVP
 
-- Agent 与真实 Delegation/Run 投影；
-- 真实流式模型响应；
-- 多 Run 并行；
-- 显式 handoff；
-- Project Constitution 和 Decision Log；
-- 文件读取权限；
-- 写文件前审批；
-- Run timeline、错误和取消；
-- 求职/CV 验收 fixture，不作为常驻界面按钮。
+- projections of Agents and real Delegations/Runs;
+- real streaming model responses;
+- multiple Runs in parallel;
+- explicit handoff;
+- Project Constitution and Decision Log;
+- file read permissions;
+- approval before file writes;
+- Run timeline, errors and cancellation;
+- a job search/CV acceptance fixture, not a permanent button in the UI.
 
-退出条件：用户能完整完成“岗位分析 → 匹配度 → CV 建议 → 审查”的流程，不需要手工复制对话。
+Exit criteria: the user can complete the full "job analysis → fit → CV suggestions → review" flow without copying conversations by hand.
 
-### V0.2 — Developer Project Support（约 3–5 周）
+### V0.2 — Developer Project Support (about 3–5 weeks)
 
-- diff viewer 与 apply/reject；
-- terminal/tool approval；
-- Git branch/worktree isolation；
-- Agent review/critic 模式；
-- workspace file watcher；
-- MCP tool adapter；
-- token/费用和运行限制。
+- diff viewer with apply/reject;
+- terminal/tool approval;
+- Git branch/worktree isolation;
+- Agent review/critic mode;
+- workspace file watcher;
+- MCP tool adapter;
+- token/cost and run limits.
 
-退出条件：两个 Agent 能在隔离 worktree 并行修改同一代码库，由用户审查并合并结果。
+Exit criteria: two Agents can modify the same codebase in parallel in isolated worktrees. The user reviews and merges the results.
 
 ### V0.3 — Runtime Interoperability
 
-- 第二个 Runtime Adapter；
-- Codex/Claude/Copilot 等 CLI 或 SDK session 适配；
-- Runtime capability negotiation；
-- Agent template 与 Project template；
-- 可导入/导出 canvas manifest。
+- a second Runtime Adapter;
+- CLI or SDK session adapters for Codex, Claude, Copilot and others;
+- Runtime capability negotiation;
+- Agent templates and Project templates;
+- importable/exportable canvas manifest.
 
 ### V1 — Project Operating System
 
-- 可配置自动路由和条件边；
-- 可复用 workflow/subgraph；
-- 长期任务与通知；
-- 评测、回放与运行对比；
-- 多用户协作和权限；
-- 可选远程执行器。
+- configurable automatic routing and conditional edges;
+- reusable workflows/subgraphs;
+- long-running tasks and notifications;
+- evaluation, replay and run comparison;
+- multi-user collaboration and permissions;
+- optional remote executors.
 
-## 9. 技术架构
+## 9. Technical Architecture
 
 ```mermaid
 flowchart TB
@@ -284,13 +284,13 @@ flowchart TB
     API <--> GIT
 ```
 
-### 9.1 进程边界
+### 9.1 Process Boundaries
 
-MVP 推荐将 Orchestrator 运行在 VS Code Extension Host 内，减少进程通信和部署成本。Runtime 需要隔离或长时间运行后，再拆成 local daemon。
+For the MVP, we recommend running the Orchestrator inside the VS Code Extension Host. This cuts inter-process communication and deployment cost. Once Runtimes need isolation or run for a long time, split it out into a local daemon.
 
-### 9.2 Webview 与 Extension Host 通信
+### 9.2 Webview and Extension Host Communication
 
-Webview 不直接访问文件系统或模型密钥，只发送强类型 command：
+The Webview never accesses the file system or model keys directly. It only sends strongly typed commands:
 
 ```ts
 type UiCommand =
@@ -308,22 +308,22 @@ type DomainEvent =
   | { type: 'approval.requested'; payload: ApprovalRequest };
 ```
 
-Extension Host 负责验证 command、执行副作用并返回 event。这样可回放、测试并在未来迁移到独立 daemon。
+The Extension Host validates commands, performs side effects and returns events. This makes the system replayable and testable. It also allows a later move to a standalone daemon.
 
-### 9.3 VS Code API 使用
+### 9.3 VS Code API Usage
 
-| 能力 | VS Code API |
+| Capability | VS Code API |
 |---|---|
-| 主画布 | `WebviewPanel` / `WebviewViewProvider` |
-| Agent/Delegation 列表 | `TreeDataProvider` |
-| 命令 | `commands.registerCommand` |
-| 项目文件 | `workspace.fs`、`workspace.findFiles` |
-| 文件变化 | `FileSystemWatcher` |
-| 修改预览 | `workspace.openTextDocument`、`vscode.diff` |
-| Terminal | `window.createTerminal` 或 `Pseudoterminal` |
+| Main canvas | `WebviewPanel` / `WebviewViewProvider` |
+| Agent/Delegation lists | `TreeDataProvider` |
+| Commands | `commands.registerCommand` |
+| Project files | `workspace.fs`, `workspace.findFiles` |
+| File changes | `FileSystemWatcher` |
+| Change preview | `workspace.openTextDocument`, `vscode.diff` |
+| Terminal | `window.createTerminal` or `Pseudoterminal` |
 | Secret | `ExtensionContext.secrets` |
-| 状态 | `workspaceState` + Project SQLite |
-| Git | 内置 Git extension API 或 CLI adapter |
+| State | `workspaceState` + Project SQLite |
+| Git | Built-in Git extension API or CLI adapter |
 
 ### 9.4 Runtime Adapter
 
@@ -338,11 +338,11 @@ interface AgentRuntimeAdapter {
 }
 ```
 
-UI 不依赖某个模型供应商。Runtime Event 在进入 Event Store 前被规范化。
+The UI does not depend on any one model vendor. Runtime Events are normalized before they enter the Event Store.
 
-## 10. 数据模型
+## 10. Data Model
 
-核心表/聚合：
+Core tables/aggregates:
 
 - `projects`
 - `agents`
@@ -357,61 +357,61 @@ UI 不依赖某个模型供应商。Runtime Event 在进入 Event Store 前被�
 - `canvas_nodes`
 - `canvas_edges`
 
-SQLite 是运行事实源；可读的 `project.yaml`、Decision Markdown 和 Artifact 文件作为可版本化出口。UI 状态不能成为业务事实源。
+SQLite is the runtime source of truth. The readable `project.yaml`, Decision Markdown and Artifact files are versionable exports. UI state must never become the source of truth for business data.
 
-## 11. 安全与权限
+## 11. Security and Permissions
 
-- Project 是默认权限边界；
-- Agent 只能读取显式授权目录；
-- Webview 永远不能获得 API key；
-- shell、网络、写文件和删除操作独立授权；
-- 所有工具调用记录输入、输出、Agent、Run 和时间；
-- 删除、覆盖、外部发送等不可逆动作默认必须审批；
-- 来自网页和文件的内容视为不可信数据，不能升级为系统指令；
-- Handoff 可以过滤敏感 Artifact 和 transcript。
+- The Project is the default permission boundary;
+- Agents can only read explicitly authorized directories;
+- the Webview never gets API keys;
+- shell, network, file write and delete operations are authorized separately;
+- every tool call records its input, output, Agent, Run and time;
+- irreversible actions such as delete, overwrite and sending data externally require approval by default;
+- content from web pages and files is treated as untrusted data and can never be promoted to system instructions;
+- Handoffs can filter out sensitive Artifacts and transcripts.
 
-## 12. MVP 验收标准
+## 12. MVP Acceptance Criteria
 
-### 功能
+### Functionality
 
-- 创建至少 4 个 Agent 并保持独立 session；
-- 同时运行至少 3 个只读任务；
-- 用户可以进入任一 Agent 的对话并继续交流；
-- handoff 后目标 Agent 能引用来源 Artifact 和未决问题；
-- 重启 VS Code 后恢复 Project、画布、消息和 Run 历史；
-- Agent 写 workspace 文件前展示审批；
-- 用户能取消运行且 UI 最终状态一致。
+- Create at least 4 Agents, each with its own session;
+- run at least 3 read-only tasks at the same time;
+- the user can enter any Agent's conversation and keep talking;
+- after a handoff, the target Agent can cite the source Artifacts and open questions;
+- after restarting VS Code, the Project, canvas, messages and Run history are restored;
+- an approval prompt is shown before an Agent writes workspace files;
+- the user can cancel a run, and the UI ends in a consistent state.
 
-### 质量
+### Quality
 
-- UI command 和 domain event 具有 schema 校验；
-- Event Store 能回放出当前 Run 状态；
-- Runtime Adapter 有 contract tests；
-- 未经批准的写入测试必须失败；
-- 典型项目拥有一键导出能力，不依赖隐藏全局状态。
+- UI commands and domain events have schema validation;
+- the Event Store can replay the current Run state;
+- Runtime Adapters have contract tests;
+- tests for unapproved writes must fail;
+- a typical project can be exported in one step, with no dependence on hidden global state.
 
-## 13. 成功指标
+## 13. Success Metrics
 
-首轮测试关注行为指标而不是用户量：
+The first round of testing focuses on behavior metrics, not user counts:
 
-- 完成一次跨 Agent 项目时，手工复制粘贴上下文次数为 0；
-- 用户能在 10 秒内回答“每个 Agent 正在做什么”；
-- 每项最终结论都能追溯到 Agent、Run 和 Artifact；
-- 至少 80% 的跨 Agent 信息通过 Handoff/Artifact/Decision 传递；
-- 项目重开后不需要重新解释核心目标和既有决定。
+- zero manual copy-pastes of context when completing a cross-Agent project;
+- the user can answer "what is each Agent doing" within 10 seconds;
+- every final conclusion can be traced to an Agent, Run and Artifact;
+- at least 80% of cross-Agent information moves through Handoffs/Artifacts/Decisions;
+- after reopening a project, the user does not need to re-explain core goals or past decisions.
 
-## 14. 主要风险
+## 14. Key Risks
 
-| 风险 | 缓解策略 |
+| Risk | Mitigation |
 |---|---|
-| 画布变成复杂流程编辑器 | 默认只显示 Agent 与活跃 Delegation；policy/lineage/history 按筛选展开 |
-| 共享记忆污染 | Decision 需确认；上下文按需编译 |
-| 多 Agent 成本失控 | 并发上限、预算、取消、usage 展示 |
-| CLI session 难以稳定适配 | V0 先用一个官方 SDK；CLI 放到 V0.3 |
-| Webview 与状态不同步 | Event sourcing + typed protocol |
-| 并行写文件冲突 | V0.1 统一审批；V0.2 引入 worktree |
-| 非代码场景被边缘化 | 首个模板选择求职/CV，而非代码 demo |
+| The canvas turns into a complex workflow editor | Show only Agents and active Delegations by default. Policy/lineage/history expand through filters |
+| Shared memory pollution | Decisions need confirmation. Context is compiled on demand |
+| Multi-Agent costs get out of control | Concurrency limits, budgets, cancellation, usage display |
+| CLI sessions are hard to adapt reliably | V0 uses one official SDK first. CLIs move to V0.3 |
+| Webview and state drift out of sync | Event sourcing + typed protocol |
+| Conflicts from parallel file writes | V0.1 uses a single approval flow. V0.2 adds worktrees |
+| Non-code scenarios get sidelined | The first template is job search/CV, not a code demo |
 
-## 15. 已冻结方向与案例目录
+## 15. Frozen Direction and Use Case Catalog
 
-Runtime、协议、存储、权限与进程边界由 `docs/architecture/` 和 ADR 冻结。产品行为以 `docs/product/use-case-catalog.md` 为准，当前执行顺序见 `docs/development-roadmap.md`。
+Runtime, protocol, storage, permissions and process boundaries are frozen by `docs/architecture/` and the ADRs. `docs/product/use-case-catalog.md` is the authority on product behavior. See `docs/development-roadmap.md` for the current execution order.

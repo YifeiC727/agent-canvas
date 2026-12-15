@@ -173,7 +173,7 @@ function openCanvas(context: vscode.ExtensionContext): vscode.WebviewPanel {
           if (handoff) handoff.status = 'failed';
           const source = handoff ? state.agents.find(item => item.id === handoff.sourceAgentId) : undefined;
           if (source?.status === 'waiting') source.status = 'idle';
-          assistantMessage.content = 'OpenAI API key 尚未配置。运行 “Agent Canvas: Set OpenAI API Key” 后重新发送消息。';
+          assistantMessage.content = 'The OpenAI API key is not set. Run "Agent Canvas: Set OpenAI API Key", then send your message again.';
           if (coreRunId) coreHost.failRun(coreRunId, 'OpenAI API key is not configured.');
           if (handoff) state.messages.push({ id: crypto.randomUUID(), agentId: handoff.sourceAgentId, role: 'system', content: `Delegation failed ← ${agent.name}\nOpenAI API key is not configured for the selected runtime.`, createdAt: run.endedAt! });
           activity({ agentId: agent.id, relatedAgentId: handoff?.sourceAgentId, handoffId, runId: run.id, kind: handoff ? 'delegation.failed' : 'run.failed', summary: assistantMessage.content });
