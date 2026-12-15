@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Canvas architecture baseline</title>
+  <desc id="desc">A layered architecture showing direct user conversations with selected agent sessions, centrally orchestrated delegation, runtime adapters, event storage, and MCP tool boundaries.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f7f8fc}.panel{fill:#fff;stroke:#cbd5e1;stroke-width:2}.core{fill:#f8f7ff;stroke:#8b5cf6;stroke-width:2.5}.runtime{fill:#f3f8ff;stroke:#3b82f6;stroke-width:2.5}.store{fill:#f2fbf6;stroke:#16a34a;stroke-width:2.5}.tools{fill:#fff8ee;stroke:#ea580c;stroke-width:2.5}.node{fill:#fff;stroke:#94a3b8;stroke-width:1.5}.agent{fill:#eff6ff;stroke:#60a5fa;stroke-width:1.7}.future{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.5;stroke-dasharray:7 5}.title{font:700 28px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#0f172a}.subtitle{font:400 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#475569}.section{font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#0f172a}.label{font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#172033}.small{font:400 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#475569}.tiny{font:600 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#64748b;letter-spacing:.04em}.direct{fill:none;stroke:#2563eb;stroke-width:4}.orchestrate{fill:none;stroke:#7c3aed;stroke-width:4}.event{fill:none;stroke:#16a34a;stroke-width:3}.toolpath{fill:none;stroke:#ea580c;stroke-width:3}.neutral{fill:none;stroke:#64748b;stroke-width:2.5}.dash{stroke-dasharray:8 6}.badge-blue{fill:#dbeafe}.badge-purple{fill:#ede9fe}.badge-green{fill:#dcfce7}.badge-orange{fill:#ffedd5}
+    </style>
+    <marker id="arrow-blue" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L10,5.5 L0,11 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L10,5.5 L0,11 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-green" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L10,5.5 L0,11 z" fill="#16a34a"/></marker>
+    <marker id="arrow-orange" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L10,5.5 L0,11 z" fill="#ea580c"/></marker>
+    <marker id="arrow-gray" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L10,5.5 L0,11 z" fill="#64748b"/></marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="1000"/>
+  <text class="title" x="55" y="52">Agent Canvas — Architecture Baseline v1</text>
+  <text class="subtitle" x="55" y="79">Direct Agent conversations + centrally governed orchestration + replaceable runtimes</text>
+
+  <!-- User and UI -->
+  <rect class="panel" x="55" y="115" rx="16" width="270" height="160"/>
+  <text class="section" x="80" y="150">User</text>
+  <text class="small" x="80" y="178">Selects Agent A, B, or C</text>
+  <text class="small" x="80" y="201">Speaks directly to that Agent</text>
+  <text class="small" x="80" y="224">Reviews approvals and evidence</text>
+  <rect class="badge-blue" x="80" y="238" rx="10" width="176" height="22"/>
+  <text class="tiny" x="92" y="253">NO ORCHESTRATOR PERSONA</text>
+
+  <rect class="panel" x="375" y="105" rx="16" width="350" height="185"/>
+  <text class="section" x="400" y="140">VS Code UI</text>
+  <rect class="node" x="400" y="158" rx="9" width="140" height="45"/><text class="label" x="420" y="186">Canvas</text>
+  <rect class="node" x="555" y="158" rx="9" width="145" height="45"/><text class="label" x="575" y="186">Conversation</text>
+  <rect class="node" x="400" y="216" rx="9" width="140" height="45"/><text class="label" x="420" y="244">Activity</text>
+  <rect class="node" x="555" y="216" rx="9" width="145" height="45"/><text class="label" x="575" y="244">Approvals</text>
+
+  <path class="direct" d="M325 180 C345 180 352 180 375 180" marker-end="url(#arrow-blue)"/>
+  <path class="direct" d="M375 216 C350 216 346 216 325 216" marker-end="url(#arrow-blue)"/>
+  <text class="tiny" x="332" y="166">DIRECT UX</text>
+
+  <!-- Core -->
+  <rect class="core" x="270" y="345" rx="20" width="775" height="385"/>
+  <text class="section" x="300" y="380">Agent Canvas Core</text>
+  <text class="small" x="300" y="403">Deterministic application code — not an LLM</text>
+
+  <rect class="node" x="300" y="430" rx="10" width="205" height="72"/>
+  <text class="label" x="320" y="458">UI Command / Query API</text>
+  <text class="small" x="320" y="481">Versioned typed envelopes</text>
+
+  <rect class="node" x="540" y="430" rx="10" width="205" height="72"/>
+  <text class="label" x="560" y="458">Conversation Router</text>
+  <text class="small" x="560" y="481">Selected Agent Session</text>
+
+  <rect class="node" x="780" y="430" rx="10" width="225" height="72"/>
+  <text class="label" x="800" y="458">Orchestrator</text>
+  <text class="small" x="800" y="481">Delegation + policy owner</text>
+
+  <rect class="node" x="300" y="535" rx="10" width="160" height="72"/>
+  <text class="label" x="320" y="563">Scheduler</text>
+  <text class="small" x="320" y="586">Runs + concurrency</text>
+
+  <rect class="node" x="480" y="535" rx="10" width="160" height="72"/>
+  <text class="label" x="500" y="563">Context Compiler</text>
+  <text class="small" x="500" y="586">Bounded packages</text>
+
+  <rect class="node" x="660" y="535" rx="10" width="160" height="72"/>
+  <text class="label" x="680" y="563">Permission Broker</text>
+  <text class="small" x="680" y="586">Policy + approvals</text>
+
+  <rect class="node" x="840" y="535" rx="10" width="165" height="72"/>
+  <text class="label" x="860" y="563">Tool Gateway</text>
+  <text class="small" x="860" y="586">Schema + receipts</text>
+
+  <rect class="node" x="300" y="640" rx="10" width="335" height="60"/>
+  <text class="label" x="320" y="667">Projection Engine</text>
+  <text class="small" x="320" y="688">Canvas / conversation / activity read models</text>
+
+  <rect class="node" x="670" y="640" rx="10" width="335" height="60"/>
+  <text class="label" x="690" y="667">Domain Event Bus</text>
+  <text class="small" x="690" y="688">Correlation, causation, replay</text>
+
+  <path class="neutral" d="M550 290 L550 430" marker-end="url(#arrow-gray)"/>
+  <text class="tiny" x="563" y="326">postMessage transport</text>
+  <text class="tiny" x="563" y="342">typed UI contract</text>
+  <path class="direct" d="M505 466 L540 466" marker-end="url(#arrow-blue)"/>
+  <path class="orchestrate" d="M505 485 C620 520 730 510 780 480" marker-end="url(#arrow-purple)"/>
+  <path class="orchestrate" d="M890 502 L890 520 C890 525 820 525 800 535" marker-end="url(#arrow-purple)"/>
+  <path class="neutral" d="M780 475 C690 515 440 505 380 535" marker-end="url(#arrow-gray)"/>
+  <path class="event" d="M838 640 L838 607" marker-end="url(#arrow-green)"/>
+
+  <!-- Runtimes -->
+  <rect class="runtime" x="1100" y="105" rx="20" width="445" height="625"/>
+  <text class="section" x="1130" y="142">Runtime Layer</text>
+  <text class="small" x="1130" y="165">Provider-specific lifecycle ends at adapters</text>
+
+  <rect class="node" x="1130" y="190" rx="10" width="385" height="62"/>
+  <text class="label" x="1150" y="217">Codex app-server Adapter</text>
+  <text class="small" x="1150" y="239">stdio · threads · turns · approvals · resume</text>
+
+  <rect class="agent" x="1130" y="280" rx="12" width="385" height="92"/>
+  <text class="label" x="1150" y="309">Agent A Session</text>
+  <text class="small" x="1150" y="333">Independent thread + conversation history</text>
+  <rect class="badge-blue" x="1336" y="295" rx="9" width="156" height="22"/><text class="tiny" x="1350" y="310">USER SELECTED</text>
+  <text class="small" x="1150" y="355">Current run: direct conversation</text>
+
+  <rect class="agent" x="1130" y="392" rx="12" width="385" height="92"/>
+  <text class="label" x="1150" y="421">Agent B Session</text>
+  <text class="small" x="1150" y="445">Independent thread + bounded handoff context</text>
+  <rect class="badge-purple" x="1336" y="407" rx="9" width="156" height="22"/><text class="tiny" x="1350" y="422">DELEGATED RUN</text>
+  <text class="small" x="1150" y="467">User may open and talk to B directly</text>
+
+  <rect class="agent" x="1130" y="504" rx="12" width="385" height="82"/>
+  <text class="label" x="1150" y="533">Agent C Session</text>
+  <text class="small" x="1150" y="557">Independent thread · idle or parallel read run</text>
+
+  <rect class="future" x="1130" y="615" rx="10" width="180" height="72"/>
+  <text class="label" x="1150" y="643">ACP Adapter</text><text class="small" x="1150" y="666">Future coding agents</text>
+  <rect class="future" x="1335" y="615" rx="10" width="180" height="72"/>
+  <text class="label" x="1355" y="643">A2A Gateway</text><text class="small" x="1355" y="666">Future remote agents</text>
+
+  <path class="direct" d="M745 466 C930 360 1010 326 1130 326" marker-end="url(#arrow-blue)"/>
+  <text class="tiny" x="920" y="355">DIRECT MESSAGE ROUTE</text>
+  <path class="orchestrate" d="M1005 466 C1060 466 1075 438 1130 438" marker-end="url(#arrow-purple)"/>
+  <text class="tiny" x="1015" y="451">DELEGATION</text>
+  <path class="event dash" d="M1130 350 C1080 690 1035 680 1005 670" marker-end="url(#arrow-green)"/>
+  <text class="tiny" x="1044" y="635">NORMALIZED EVENTS</text>
+
+  <!-- Storage and tools -->
+  <rect class="store" x="55" y="785" rx="18" width="700" height="160"/>
+  <text class="section" x="85" y="821">Project Storage</text>
+  <rect class="node" x="85" y="842" rx="9" width="195" height="70"/>
+  <text class="label" x="105" y="870">SQLite Event Store</text><text class="small" x="105" y="894">Operational truth</text>
+  <rect class="node" x="305" y="842" rx="9" width="190" height="70"/>
+  <text class="label" x="325" y="870">Read Models</text><text class="small" x="325" y="894">Rebuildable projections</text>
+  <rect class="node" x="520" y="842" rx="9" width="205" height="70"/>
+  <text class="label" x="540" y="870">YAML / Markdown</text><text class="small" x="540" y="894">Reviewable exports</text>
+
+  <rect class="tools" x="800" y="785" rx="18" width="745" height="160"/>
+  <text class="section" x="830" y="821">Capabilities and External World</text>
+  <rect class="node" x="830" y="842" rx="9" width="190" height="70"/>
+  <text class="label" x="850" y="870">Project MCP</text><text class="small" x="850" y="894">stdio · reads/proposals</text>
+  <rect class="node" x="1045" y="842" rx="9" width="190" height="70"/>
+  <text class="label" x="1065" y="870">Workspace / Git</text><text class="small" x="1065" y="894">Scoped capability</text>
+  <rect class="node" x="1260" y="842" rx="9" width="250" height="70"/>
+  <text class="label" x="1280" y="870">External MCP / Connectors</text><text class="small" x="1280" y="894">Auth + approval + receipts</text>
+
+  <path class="event" d="M670 700 C620 760 420 755 300 842" marker-end="url(#arrow-green)"/>
+  <path class="event" d="M405 842 L405 730" marker-end="url(#arrow-green)"/>
+  <path class="toolpath" d="M922 607 C922 700 925 760 925 842" marker-end="url(#arrow-orange)"/>
+  <path class="toolpath" d="M1020 877 L1045 877" marker-end="url(#arrow-orange)"/>
+  <path class="toolpath" d="M1235 877 L1260 877" marker-end="url(#arrow-orange)"/>
+
+  <!-- Legend -->
+  <line class="direct" x1="60" y1="975" x2="105" y2="975"/><text class="tiny" x="115" y="979">DIRECT CONVERSATION</text>
+  <line class="orchestrate" x1="310" y1="975" x2="355" y2="975"/><text class="tiny" x="365" y="979">ORCHESTRATION</text>
+  <line class="event" x1="515" y1="975" x2="560" y2="975"/><text class="tiny" x="570" y="979">EVENT / PROJECTION</text>
+  <line class="toolpath" x1="740" y1="975" x2="785" y2="975"/><text class="tiny" x="795" y="979">TOOL / EXTERNAL EFFECT</text>
+</svg>

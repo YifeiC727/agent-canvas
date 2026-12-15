@@ -1,0 +1,13 @@
+.vscode/**
+.agent-canvas/**
+src/**
+tsconfig.json
+docs/**
+design-system/**
+node_modules/**
+packages/**
+tests/**
+*.map
+dist/*.map
+dist/projectStore.*
+dist/protocol.*
